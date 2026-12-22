@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Wall</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Pixel Wall</h1>
+    <p id="environment"></p>
+  </header>
+
+  <main>
+    <section class="wall" aria-label="Canvas">
+      <div class="frame">
+        <canvas id="canvas" width="64" height="64" tabindex="0"
+          aria-label="Shared canvas. Use the arrow keys to move and Enter to colour a square."></canvas>
+        <div id="cursor" hidden></div>
+      </div>
+      <p id="message" role="status">Loading the canvas…</p>
+
+      <div id="palette" role="radiogroup" aria-label="Colour"></div>
+
+      <div class="timelapse">
+        <button id="play" type="button" disabled>Play timelapse</button>
+        <input id="frame" type="range" min="0" max="0" value="0" disabled aria-label="Timelapse position">
+        <button id="live" type="button" hidden>Back to live</button>
+        <span id="when">No pictures yet</span>
+      </div>
+    </section>
+
+    <aside>
+      <section>
+        <h2>Drawing key</h2>
+        <form id="key-form">
+          <input id="key" type="password" autocomplete="off" aria-label="Drawing key" placeholder="Paste the shared key">
+          <button type="submit">Save</button>
+        </form>
+        <p id="key-state" class="quiet"></p>
+      </section>
+
+      <section>
+        <h2>Resources</h2>
+        <ul id="resources"></ul>
+      </section>
+
+      <section>
+        <h2>Dead letter test</h2>
+        <p class="quiet">Sends a message that always fails. After the last try, SQS moves it to the dead letter queue.</p>
+        <button id="broken" type="button">Send broken message</button>
+        <ul id="failed"></ul>
+      </section>
+
+      <section>
+        <h2>Latest clicks</h2>
+        <ol id="recent"></ol>
+      </section>
+    </aside>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

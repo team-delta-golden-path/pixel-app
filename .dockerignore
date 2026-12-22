@@ -1,0 +1,12 @@
+.git
+.github
+.env
+*.pem
+*.md
+Dockerfile
+.dockerignore
+**/node_modules
+**/__pycache__
+.venv
+local
+compose.yaml
