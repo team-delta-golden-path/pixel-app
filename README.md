@@ -19,22 +19,63 @@ A shared canvas where anyone with the key can colour a square. It is a test app 
 
 The app has no access to the dead letter queue, so check there in AWS to confirm that a broken message arrived.
 
-## Run it locally
+## Set it up on your machine
 
-You need Docker. You do not need an AWS account: [Moto](https://docs.getmoto.org) stands in for AWS, and Postgres 17 runs with TLS as it does on RDS.
+You need [Git](https://git-scm.com) and [Docker Desktop](https://www.docker.com/products/docker-desktop/), with Docker running. You do not need an AWS account: [Moto](https://docs.getmoto.org) stands in for AWS, and Postgres 17 runs with TLS as it does on RDS.
 
-```bash
-docker compose up --build
-```
+1. Get the code:
 
-Open http://localhost:8080 and use the key `local-drawing-key`. Snapshots are taken every 10 seconds locally.
+   ```bash
+   git clone https://github.com/team-delta-golden-path/PIXEL-APP.git
+   cd PIXEL-APP
+   ```
+
+2. Start everything. The first time takes longer, because Docker downloads the images:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. Open http://localhost:8080. Queue, Database and Bucket should all say **Working** within about 30 seconds.
+
+To stop it, run `docker compose down`. Your drawing is kept. To delete the drawing too, run `docker compose down -v`.
+
+| Problem | Try |
+| --- | --- |
+| Docker says it cannot connect | Start Docker Desktop and wait until it is running |
+| Port 8080 is already in use | Stop the other program, or change `127.0.0.1:8080:8080` in `compose.yaml` to `127.0.0.1:8081:8080` and open port 8081 |
+| Something says **Failing** | Read the error under it, then run `docker compose logs app` |
+
+## Use it
+
+1. **Add the key.** Paste the drawing key and press **Save**. Locally it is `local-drawing-key`. Without a key you can still watch.
+2. **Draw.** Pick a colour, then click a square. With a keyboard, use the arrow keys to move and Enter to colour. Open the page in a second window to see the change arrive there.
+3. **Check the resources.** The panel shows the queue, database and bucket as Working or Failing, with the error.
+4. **Test the dead letter queue.** Press **Send broken message** and watch it count to 5 tries, which takes about 15 seconds. The app cannot look inside the dead letter queue, so check there in AWS that the message arrived. Locally, the tests check this for you.
+5. **Play the timelapse.** Press **Play timelapse**, or drag the slider. Press **Back to live** to return. A picture is taken every minute if the canvas changed, or every 10 seconds locally.
+
+### Try an outage
+
+1. Run `docker compose stop db`. The database changes to Failing.
+2. Colour a few squares. They wait on the queue.
+3. Run `docker compose start db`. The squares are saved within a few seconds.
+
+Moto forgets everything when it stops. If you restart it, run `docker compose run --rm setup` afterwards.
+
+### Run the tests
 
 ```bash
 docker compose run --rm tests
 ```
 
-To see how it copes with an outage, run `docker compose stop db`, click a few squares, then `docker compose start db`.
-Moto forgets everything when it stops. If you restart it, run `docker compose run --rm setup` afterwards.
+## Run it on the platform
+
+This has to wait until the changes in [docs/platform-changes.md](docs/platform-changes.md) are made. Then:
+
+1. Open a **New service** issue in `linkly-golden-path`. Use a lowercase name such as `pixel-wall`, and choose a team you belong to.
+2. Under AWS resources, put `queue`, `bucket` and `postgres` on separate lines.
+3. For the source, give `team-delta-golden-path/PIXEL-APP` and the full 40-character ID of the commit on `main`.
+4. When it is live, follow **Use it** above with the real drawing key.
 
 ## Settings
 
@@ -52,8 +93,6 @@ Moto forgets everything when it stops. If you restart it, run `docker compose ru
 | `CANVAS_SIZE` | No | `64` (8 to 256) |
 | `SNAPSHOT_SECONDS` | No | `60` |
 | `DB_CA_FILE`, `AWS_ENDPOINT_URL` | Local only | Amazon's RDS certificates, and real AWS |
-
-What the platform needs before this can run there: [docs/platform-changes.md](docs/platform-changes.md).
 
 ## Endpoints
 
